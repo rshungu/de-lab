@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+  <!-- Copies of each block. Default: 3. Must be <= number of DataNodes (lab: 2 workers) -->
+  <property>
+    <name>dfs.replication</name>
+    <value>2</value>
+  </property>
+
+  <!-- Size of each block a file is split into (storage + parallelism unit).
+       Default: 134217728 (128 MB). Production: 128-256 MB. Too small = "small files problem" -->
+  <property>
+    <name>dfs.blocksize</name>
+    <value>134217728</value>
+  </property>
+
+  <!-- NameNode METADATA (the catalog). Default: ${hadoop.tmp.dir}/dfs/name. Losing it = losing HDFS -->
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file:///opt/hadoop/data/namenode</value>
+  </property>
+
+  <!-- DataNode BLOCKS (the actual data). Default: ${hadoop.tmp.dir}/dfs/data -->
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file:///opt/hadoop/data/datanode</value>
+  </property>
+
+  <!-- HDFS file permission checks. Default: true. Lab: false. Production: keep true -->
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>false</value>
+  </property>
+
+  <!-- NameNode web UI. Default: 0.0.0.0:9870 (written out for reference) -->
+  <property>
+    <name>dfs.namenode.http-address</name>
+    <value>0.0.0.0:9870</value>
+  </property>
+
+</configuration>

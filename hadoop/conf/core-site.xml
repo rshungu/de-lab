@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+  <!-- WHERE is HDFS (the NameNode). Default: file:/// (local disk) -->
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://master:9000</value>
+  </property>
+
+  <!-- Hadoop's scratch folder. Default: /tmp/hadoop-${user.name} (can be wiped) -->
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>/opt/hadoop/data/tmp</value>
+  </property>
+
+  <!-- HDFS recycle bin, in minutes (1440 = 1 day). Default: 0 = deletes are permanent -->
+  <property>
+    <name>fs.trash.interval</name>
+    <value>1440</value>
+  </property>
+
+  <!-- Read/write chunk size in bytes (128 KB). Default: 4096 (4 KB) -->
+  <property>
+    <name>io.file.buffer.size</name>
+    <value>131072</value>
+  </property>
+
+  <!-- SECURITY: who are you? simple = trust the username. Companies: kerberos. Default: simple -->
+  <property>
+    <name>hadoop.security.authentication</name>
+    <value>simple</value>
+  </property>
+
+  <!-- SECURITY: what may you do? Companies: true (with Kerberos). Default: false -->
+  <property>
+    <name>hadoop.security.authorization</name>
+    <value>false</value>
+  </property>
+
+  <!-- User the web UIs act as. Default: dr.who -->
+  <property>
+    <name>hadoop.http.staticuser.user</name>
+    <value>root</value>
+  </property>
+
+</configuration>

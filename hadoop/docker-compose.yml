@@ -1,0 +1,44 @@
+name: hadoop-cluster
+
+services:
+
+  # ---------- MASTER: NameNode + SecondaryNameNode + ResourceManager ----------
+  master:
+    image: de-lab/hadoop:3.4.3
+    container_name: master
+    hostname: master
+    networks:
+      - hadoop-net
+    ports:
+      - "9870:9870"   # NameNode web UI (HDFS)
+      - "8088:8088"   # ResourceManager web UI (YARN)
+    volumes:
+      - namenode-data:/opt/hadoop/data/namenode
+
+  # ---------- WORKER 1: DataNode + NodeManager ----------
+  worker1:
+    image: de-lab/hadoop:3.4.3
+    container_name: worker1
+    hostname: worker1
+    networks:
+      - hadoop-net
+    volumes:
+      - worker1-data:/opt/hadoop/data/datanode
+
+  # ---------- WORKER 2: DataNode + NodeManager ----------
+  worker2:
+    image: de-lab/hadoop:3.4.3
+    container_name: worker2
+    hostname: worker2
+    networks:
+      - hadoop-net
+    volumes:
+      - worker2-data:/opt/hadoop/data/datanode
+
+networks:
+  hadoop-net:
+
+volumes:
+  namenode-data:
+  worker1-data:
+  worker2-data:
