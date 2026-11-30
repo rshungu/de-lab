@@ -1,46 +1,74 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  core-site.xml : GLOBAL settings, read by every Hadoop service AND by clients (Spark, Flink, Hive...).
+  Legend:  CHANGED  = we changed Hadoop's default
+           DEFAULT  = Hadoop's default, written out on purpose (no effect, documentation only)
+           OPTIONAL = commented-out example; uncomment to enable
+  Not in this file = Hadoop uses its hidden default (core-default.xml inside the jars).
+  See docs/04-configuration-reference.md
+-->
 <configuration>
 
-  <!-- WHERE is HDFS (the NameNode). Default: file:/// (local disk) -->
+  <!-- CHANGED: WHERE HDFS is (the NameNode address = the "connection string").
+       Default: file:/// (local disk, no HDFS)
+       Single-node: hdfs://localhost:9000 | Real cluster: hdfs://<master-hostname-or-IP>:9000 (SAME on all nodes)
+       HA cluster: hdfs://<nameservice> -->
   <property>
     <name>fs.defaultFS</name>
     <value>hdfs://master:9000</value>
   </property>
 
-  <!-- Hadoop's scratch folder. Default: /tmp/hadoop-${user.name} (can be wiped) -->
+  <!-- CHANGED: Hadoop's scratch folder. Other folders default to living inside it.
+       Default: /tmp/hadoop-${user.name} (can be wiped on reboot) -->
   <property>
     <name>hadoop.tmp.dir</name>
     <value>/opt/hadoop/data/tmp</value>
   </property>
 
-  <!-- HDFS recycle bin, in minutes (1440 = 1 day). Default: 0 = deletes are permanent -->
+  <!-- CHANGED: HDFS recycle bin, in minutes (1440 = 1 day).
+       Default: 0 = "hdfs dfs -rm" deletes permanently, immediately -->
   <property>
     <name>fs.trash.interval</name>
     <value>1440</value>
   </property>
 
-  <!-- Read/write chunk size in bytes (128 KB). Default: 4096 (4 KB) -->
+  <!-- CHANGED: bytes moved per read/write trip (128 KB). Like JDBC fetchSize.
+       Default: 4096 (4 KB). Production: 64-128 KB. Not the same as dfs.blocksize (storage unit). -->
   <property>
     <name>io.file.buffer.size</name>
     <value>131072</value>
   </property>
 
-  <!-- SECURITY: who are you? simple = trust the username. Companies: kerberos. Default: simple -->
+  <!-- DEFAULT: AUTHENTICATION = who are you? simple = trust the claimed username (no password).
+       Companies: kerberos (needs a KDC; you run kinit first). -->
   <property>
     <name>hadoop.security.authentication</name>
     <value>simple</value>
   </property>
 
-  <!-- SECURITY: what may you do? Companies: true (with Kerberos). Default: false -->
+  <!-- DEFAULT: AUTHORIZATION = what may you do? (service-level, see hadoop-policy.xml)
+       Companies: true, together with Kerberos. -->
   <property>
     <name>hadoop.security.authorization</name>
     <value>false</value>
   </property>
 
-  <!-- User the web UIs act as. Default: dr.who -->
+  <!-- CHANGED: user the web UIs act as. Default: dr.who (may be blocked from browsing files).
+       Real servers: your hadoop/hdfs user. -->
   <property>
     <name>hadoop.http.staticuser.user</name>
     <value>root</value>
   </property>
+
+  <!-- OPTIONAL: let a service user (e.g. hive) act on behalf of end users (HiveServer2, Livy).
+  <property>
+    <name>hadoop.proxyuser.hive.hosts</name>
+    <value>*</value>
+  </property>
+  <property>
+    <name>hadoop.proxyuser.hive.groups</name>
+    <value>*</value>
+  </property>
+  -->
 
 </configuration>

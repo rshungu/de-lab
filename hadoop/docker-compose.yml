@@ -1,3 +1,9 @@
+# =====================================================================
+# de-lab Hadoop cluster: 1 master + 2 workers, all from one image.
+# Start:  docker compose up -d     (or: bash scripts/cluster-up.sh)
+# Explained: docs/03-docker-explained.md
+# Hostnames MUST match conf/core-site.xml (master) and conf/workers (worker1, worker2).
+# =====================================================================
 name: hadoop-cluster
 
 services:
@@ -13,7 +19,7 @@ services:
       - "9870:9870"   # NameNode web UI (HDFS)
       - "8088:8088"   # ResourceManager web UI (YARN)
     volumes:
-      - namenode-data:/opt/hadoop/data/namenode
+      - namenode-data:/opt/hadoop/data/namenode   # HDFS catalog survives container recreation
 
   # ---------- WORKER 1: DataNode + NodeManager ----------
   worker1:
@@ -23,7 +29,7 @@ services:
     networks:
       - hadoop-net
     volumes:
-      - worker1-data:/opt/hadoop/data/datanode
+      - worker1-data:/opt/hadoop/data/datanode    # blocks survive container recreation
 
   # ---------- WORKER 2: DataNode + NodeManager ----------
   worker2:
@@ -34,6 +40,9 @@ services:
       - hadoop-net
     volumes:
       - worker2-data:/opt/hadoop/data/datanode
+
+  # To add worker3: copy a worker block (name/hostname/volume worker3), add "worker3" to conf/workers,
+  # add "worker3-data:" below, rebuild the image, docker compose up -d, then start its services.
 
 networks:
   hadoop-net:

@@ -1,50 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  yarn-site.xml : COMPUTE settings (where the ResourceManager is, what each NodeManager offers).
+  Legend: CHANGED / DEFAULT / OPTIONAL (see core-site.xml header, docs/04-configuration-reference.md)
+-->
 <configuration>
 
-  <!-- WHERE is the ResourceManager (YARN boss). Default: 0.0.0.0 -->
+  <!-- CHANGED: WHERE the ResourceManager (YARN boss) is. Default: 0.0.0.0
+       Single-node: localhost | Real cluster: master hostname -->
   <property>
     <name>yarn.resourcemanager.hostname</name>
     <value>master</value>
   </property>
 
-  <!-- RAM each NodeManager offers to tasks, in MB. Default: 8192. Lab: 1024.
+  <!-- CHANGED: RAM each NodeManager offers to tasks (MB). Default: 8192. Lab: 1024.
        Production: server RAM - OS (~10%) - DataNode/NodeManager heaps - other services -->
   <property>
     <name>yarn.nodemanager.resource.memory-mb</name>
     <value>1024</value>
   </property>
 
-  <!-- CPU cores each NodeManager offers. Default: 8. Lab: 2 -->
+  <!-- CHANGED: CPU cores each NodeManager offers. Default: 8. Lab: 2. Production: cores - 1 or 2 -->
   <property>
     <name>yarn.nodemanager.resource.cpu-vcores</name>
     <value>2</value>
   </property>
 
-  <!-- Smallest memory slice a task can get, in MB. Default: 1024 -->
+  <!-- CHANGED: smallest memory slice a task can get (MB). Default: 1024 -->
   <property>
     <name>yarn.scheduler.minimum-allocation-mb</name>
     <value>256</value>
   </property>
 
-  <!-- Largest memory slice one task may request, in MB. Default: 8192. Must be <= memory-mb -->
+  <!-- CHANGED: largest memory slice one task may request (MB). Default: 8192. Must be <= memory-mb -->
   <property>
     <name>yarn.scheduler.maximum-allocation-mb</name>
     <value>1024</value>
   </property>
 
-  <!-- Virtual memory check often kills healthy Java tasks. Default: true -->
+  <!-- CHANGED: virtual-memory check often kills healthy Java tasks. Default: true. Physical memory is still checked. -->
   <property>
     <name>yarn.nodemanager.vmem-check-enabled</name>
     <value>false</value>
   </property>
 
-  <!-- Collect task logs into HDFS after a job ends (yarn logs -applicationId <id>). Default: false -->
+  <!-- CHANGED: collect task logs into HDFS after a job ends (yarn logs -applicationId <id>). Default: false -->
   <property>
     <name>yarn.log-aggregation-enable</name>
     <value>true</value>
   </property>
 
-  <!-- Only for MapReduce (skipped). Uncomment if needed:
+  <!-- OPTIONAL: only for MapReduce (add spark_shuffle for Spark dynamic allocation). Default: empty
   <property>
     <name>yarn.nodemanager.aux-services</name>
     <value>mapreduce_shuffle</value>
