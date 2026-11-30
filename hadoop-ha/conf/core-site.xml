@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  core-site.xml : HIGH AVAILABILITY (HA) version.  Status: PLANNED (phase 3), not yet run in the lab.
+  Difference from hadoop/conf/core-site.xml:
+    1. fs.defaultFS points to a CLUSTER NAME (mycluster), not one machine
+    2. ha.zookeeper.quorum tells Hadoop where the referee (ZooKeeper) is
+  Everything else is the same as the non-HA lab.
+  Legend: CHANGED / DEFAULT / OPTIONAL / HA (= new for High Availability). See docs/10-high-availability.md
+-->
+<configuration>
+
+  <!-- HA: WHERE is HDFS? A logical cluster name, NOT a machine (no port).
+       hdfs-site.xml explains which two NameNodes are behind "mycluster".
+       Non-HA lab: hdfs://master:9000 -->
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://mycluster</value>
+  </property>
+
+  <!-- HA: the 3 ZooKeeper servers (the referee that decides which NameNode is active).
+       Odd number (3) so they can vote. Port 2181 = ZooKeeper client port. -->
+  <property>
+    <name>ha.zookeeper.quorum</name>
+    <value>master1:2181,master2:2181,utility:2181</value>
+  </property>
+
+  <!-- CHANGED: Hadoop's scratch folder. Default: /tmp/hadoop-${user.name} -->
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>/opt/hadoop/data/tmp</value>
+  </property>
+
+  <!-- CHANGED: HDFS recycle bin, minutes (1 day). Default: 0 (deletes are permanent) -->
+  <property>
+    <name>fs.trash.interval</name>
+    <value>1440</value>
+  </property>
+
+  <!-- CHANGED: bytes per read/write trip (128 KB). Default: 4096 -->
+  <property>
+    <name>io.file.buffer.size</name>
+    <value>131072</value>
+  </property>
+
+  <!-- DEFAULT: authentication = simple (companies: kerberos) -->
+  <property>
+    <name>hadoop.security.authentication</name>
+    <value>simple</value>
+  </property>
+
+  <!-- DEFAULT: service-level authorization off (companies: true with Kerberos) -->
+  <property>
+    <name>hadoop.security.authorization</name>
+    <value>false</value>
+  </property>
+
+  <!-- CHANGED: user the web UIs act as. Default: dr.who -->
+  <property>
+    <name>hadoop.http.staticuser.user</name>
+    <value>root</value>
+  </property>
+
+</configuration>

@@ -23,7 +23,9 @@ de-lab/
 │   ├── 06-troubleshooting.md         ← real errors we hit, causes and fixes
 │   ├── 07-sizing-guide.md            ← how to size storage and compute (starter)
 │   ├── 08-environments-compared.md   ← Docker vs real servers vs cloud VMs vs managed services
-│   └── 09-decisions-and-changes.md   ← every decision we made and why
+│   ├── 09-decisions-and-changes.md   ← every decision we made and why
+│   ├── 10-high-availability.md       ← HA: 2 NameNodes, JournalNodes, ZooKeeper (simple + detailed)
+│   └── 11-edge-node-and-roadmap.md   ← edge node explained + lab phases
 ├── hadoop/
 │   ├── Dockerfile                    ← recipe for the image (Java + Hadoop + SSH + config)
 │   ├── docker-compose.yml            ← the 3-container cluster
@@ -33,6 +35,9 @@ de-lab/
 │       ├── cluster-up.sh             ← start everything (formats HDFS only on first run)
 │       ├── cluster-stop.sh           ← stop everything, keep data
 │       └── cluster-status.sh         ← what is running where
+├── hadoop-ha/                        ← HA version of the config (PLANNED, phase 3)
+│   ├── README.md
+│   └── conf/ (core-site.xml, hdfs-site.xml, hadoop-env-ha-additions.sh)
 └── LICENSE
 ```
 
@@ -97,6 +102,21 @@ hdfs dfs -ls /
 | "What does this setting do / what should it be?" | [04-configuration-reference](docs/04-configuration-reference.md) |
 | Something broke | [06-troubleshooting](docs/06-troubleshooting.md) |
 | Docker vs servers vs cloud: what changes? | [08-environments-compared](docs/08-environments-compared.md) |
+| Two NameNodes / failover (HA) | [10-high-availability](docs/10-high-availability.md) |
+| Edge node, what's next | [11-edge-node-and-roadmap](docs/11-edge-node-and-roadmap.md) |
+
+---
+
+## Roadmap
+
+| Phase | What | Status |
+|---|---|---|
+| 1 | HDFS + YARN: master + 2 workers | ✅ Done |
+| 2 | Edge node | Next |
+| 3 | HDFS High Availability (2 NameNodes, 3 JournalNodes, 3 ZooKeeper) | Config written in `hadoop-ha/` |
+| 4–7 | Spark on YARN, Hive/Trino, Kafka + Flink, Airflow | Planned |
+
+Details: [11-edge-node-and-roadmap](docs/11-edge-node-and-roadmap.md)
 
 ---
 
