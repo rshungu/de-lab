@@ -1,7 +1,7 @@
 # =====================================================================
-# de-lab Hadoop cluster: 1 master + 2 workers, all from one image.
+# de-lab Hadoop cluster: 1 master + 2 workers + 1 edge node, all from one image.
 # Start:  docker compose up -d     (or: bash scripts/cluster-up.sh)
-# Explained: docs/03-docker-explained.md
+# Explained: docs/03-docker-explained.md, docs/11-edge-node-and-roadmap.md
 # Hostnames MUST match conf/core-site.xml (master) and conf/workers (worker1, worker2).
 # =====================================================================
 name: hadoop-cluster
@@ -41,8 +41,15 @@ services:
     volumes:
       - worker2-data:/opt/hadoop/data/datanode
 
-  # To add worker3: copy a worker block (name/hostname/volume worker3), add "worker3" to conf/workers,
-  # add "worker3-data:" below, rebuild the image, docker compose up -d, then start its services.
+  # ---------- EDGE NODE: client only, NO Hadoop services ----------
+  # Where people and tools work FROM (hdfs dfs, spark-submit, beeline...). Not listed in conf/workers.
+  # No volume: it stores nothing for HDFS. Mount a folder later if you want a local landing zone.
+  edge:
+    image: de-lab/hadoop:3.4.3
+    container_name: edge
+    hostname: edge
+    networks:
+      - hadoop-net
 
 networks:
   hadoop-net:
