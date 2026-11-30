@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  hdfs-site.xml : HIGH AVAILABILITY (HA) version.  Status: PLANNED (phase 3), not yet run in the lab.
+  Explains what "mycluster" (from core-site.xml) means: two NameNodes, a shared change log
+  on 3 JournalNodes, automatic failover with ZooKeeper.
+  Planned lab machines: master1, master2 (NameNodes), utility (3rd JournalNode + ZooKeeper),
+  worker1, worker2 (DataNodes), edge (client only).
+  Legend: CHANGED / DEFAULT / OPTIONAL / HA. See docs/10-high-availability.md
+-->
+<configuration>
+
+  <!-- ===================== HA: the cluster name and its two NameNodes ===================== -->
+
+  <!-- HA: "there is a cluster called mycluster" -->
+  <property>
+    <name>dfs.nameservices</name>
+    <value>mycluster</value>
+  </property>
+
+  <!-- HA: "it has two NameNodes, nicknamed nn1 and nn2" (which one is ACTIVE is decided at runtime, not here) -->
+  <property>
+    <name>dfs.ha.namenodes.mycluster</name>
+    <value>nn1,nn2</value>
+  </property>
+
+  <!-- HA: where each NameNode listens for clients/DataNodes (port 9000, same as our non-HA lab; official default 8020) -->
+  <property>
+    <name>dfs.namenode.rpc-address.mycluster.nn1</name>
+    <value>master1:9000</value>
+  </property>
+  <property>
+    <name>dfs.namenode.rpc-address.mycluster.nn2</name>
+    <value>master2:9000</value>
+  </property>
+
+  <!-- HA: each NameNode's web UI -->
+  <property>
+    <name>dfs.namenode.http-address.mycluster.nn1</name>
+    <value>master1:9870</value>
+  </property>
+  <property>
+    <name>dfs.namenode.http-address.mycluster.nn2</name>
+    <value>master2:9870</value>
+  </property>
+
+  <!-- ===================== HA: the shared notebook (JournalNodes) ===================== -->
+
+  <!-- HA: the shared change log (edits) on 3 JournalNodes. Active WRITES here, standby READS here.
+       Format: qjournal://host1:8485;host2:8485;host3:8485/<cluster-name>   (8485 = JournalNode port) -->
+  <property>
+    <name>dfs.namenode.shared.edits.dir</name>
+    <value>qjournal://master1:8485;master2:8485;utility:8485/mycluster</value>
+  </property>
+
+  <!-- HA: where each JournalNode stores the shared log on its own disk -->
+  <property>
+    <name>dfs.journalnode.edits.dir</name>
+    <value>/opt/hadoop/data/journal</value>
+  </property>
+
+  <!-- ===================== HA: clients and failover ===================== -->
+
+  <!-- HA: how clients (you, Spark, Flink) find the ACTIVE NameNode: try nn1, if standby/dead try nn2 -->
+  <property>
+    <name>dfs.client.failover.proxy.provider.mycluster</name>
+    <value>org.apache.hadoop.hdfs.server.namenode.ha.ConfiguredFailoverProxyProvider</value>
+  </property>
+
+  <!-- HA: let ZooKeeper promote the standby automatically when the active dies -->
+  <property>
+    <name>dfs.ha.automatic-failover.enabled</name>
+    <value>true</value>
+  </property>
+
+  <!-- HA: FENCING = make sure the old active is really stopped before the standby takes over,
+       so two NameNodes never both write ("split brain").
+       sshfence: log into the old active and kill it. If that machine is completely dead (ssh fails),
+       shell(/bin/true) lets failover continue (the JournalNodes also refuse writes from the old active).
+       Methods are tried in order, one per line. -->
+  <property>
+    <name>dfs.ha.fencing.methods</name>
+    <value>sshfence
+shell(/bin/true)</value>
+  </property>
+
+  <!-- HA: private key sshfence uses (lab: the shared key baked into the image) -->
+  <property>
+    <name>dfs.ha.fencing.ssh.private-key-files</name>
+    <value>/root/.ssh/id_rsa</value>
+  </property>
+
+  <!-- ===================== Same as the non-HA lab ===================== -->
+
+  <!-- CHANGED: copies of each block. Default: 3. Lab: 2 workers -> 2 -->
+  <property>
+    <name>dfs.replication</name>
+    <value>2</value>
+  </property>
+
+  <!-- DEFAULT: 128 MB blocks -->
+  <property>
+    <name>dfs.blocksize</name>
+    <value>134217728</value>
+  </property>
+
+  <!-- CHANGED: NameNode metadata folder (on BOTH master1 and master2) -->
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file:///opt/hadoop/data/namenode</value>
+  </property>
+
+  <!-- CHANGED: DataNode blocks folder (workers) -->
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file:///opt/hadoop/data/datanode</value>
+  </property>
+
+  <!-- CHANGED: permissions off for the lab. PRODUCTION: true -->
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>false</value>
+  </property>
+
+  <!-- NOTE: no dfs.namenode.secondary.http-address. In HA there is NO Secondary NameNode:
+       the Standby NameNode does the checkpoints (and the failover). -->
+
+</configuration>

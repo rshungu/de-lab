@@ -24,6 +24,11 @@ Why the lab looks the way it does. Each entry: **decision → alternatives → w
 | 18 | **conf/ in repo = single source of truth** | Edit inside containers | Config drift (Case 1) | Edit → rebuild → recreate |
 | 19 | Comment legend `CHANGED` / `DEFAULT` / `OPTIONAL` | No comments | Files explain themselves at a new job | See [04](04-configuration-reference.md) |
 | 20 | Helper scripts (`cluster-up/stop/status`) | Type commands each time | Fewer mistakes; `cluster-up` formats only on first run | Hadoop doesn't auto-start; scripts do it |
+| 21 | **HA config in a separate folder** (`hadoop-ha/`) | Replace the working config | Keep the running lab intact; HA needs more machines and RAM | Phase 3 builds from `hadoop-ha/conf` |
+| 22 | HA cluster name **`mycluster`**, NameNode port **9000** | 8020 | Consistent with the non-HA lab | `fs.defaultFS=hdfs://mycluster` |
+| 23 | JournalNodes + ZooKeeper on **master1, master2, utility** | Dedicated machines each | Common small-cluster pattern; odd number (3) for voting | 6 containers in phase 3 |
+| 24 | Fencing **sshfence, then shell(/bin/true)** | sshfence only | sshfence fails if the old active machine is fully dead; the fallback lets failover continue | Needs the SSH key path |
+| 25 | **Edge node** next (phase 2) | Skip | How you work at a job: run clients from an edge node, not the master | One extra container, no services |
 
 ---
 
@@ -34,3 +39,4 @@ Why the lab looks the way it does. Each entry: **decision → alternatives → w
 | 2026-11-26 → 27 | Oracle Cloud attempts (capacity issues); FastAPI idea parked |
 | 2026-11-28 | Codespace + repo `de-lab`; test container; Java 11; Hadoop 3.4.3 downloaded and extracted; `.bashrc`; `hadoop-env.sh` JAVA_HOME; `core-site.xml` |
 | 2026-11-30 | Layout decided (master + 2 workers + YARN); `core-site` → master + extra settings; `hdfs-site`, `yarn-site`, `workers`, env users/heap; Dockerfile (+ SSH); compose; fixed config drift and missing sudo; cluster running: **Live datanodes (2)**; repo docs |
+| 2026-11-30 | HA config (`hadoop-ha/`), docs 10 (HA) and 11 (edge node + roadmap) |
