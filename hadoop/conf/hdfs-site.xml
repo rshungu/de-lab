@@ -1,41 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  hdfs-site.xml : STORAGE settings (HOW HDFS stores data and WHERE on local disk).
+  Same file on every node; the NameNode reads name.dir, DataNodes read data.dir.
+  Legend: CHANGED / DEFAULT / OPTIONAL (see core-site.xml header, docs/04-configuration-reference.md)
+-->
 <configuration>
 
-  <!-- Copies of each block. Default: 3. Must be <= number of DataNodes (lab: 2 workers) -->
+  <!-- CHANGED: copies of each block. Default: 3. Must be <= number of DataNodes.
+       Lab: 2 workers -> 2 | Single-node: 1 | Real cluster: 3 -->
   <property>
     <name>dfs.replication</name>
     <value>2</value>
   </property>
 
-  <!-- Size of each block a file is split into (storage + parallelism unit).
-       Default: 134217728 (128 MB). Production: 128-256 MB. Too small = "small files problem" -->
+  <!-- DEFAULT: size of each stored block = unit of storage and parallelism (~1 task per block).
+       Default: 134217728 (128 MB). Production: 128-256 MB. Too small = "small files problem". -->
   <property>
     <name>dfs.blocksize</name>
     <value>134217728</value>
   </property>
 
-  <!-- NameNode METADATA (the catalog). Default: ${hadoop.tmp.dir}/dfs/name. Losing it = losing HDFS -->
+  <!-- CHANGED: NameNode METADATA (the catalog: fsimage, edits, VERSION/clusterID).
+       Default: file://${hadoop.tmp.dir}/dfs/name. Losing it = losing HDFS.
+       Real servers: reliable disk, often 2 comma-separated paths (second on another disk/NFS). -->
   <property>
     <name>dfs.namenode.name.dir</name>
     <value>file:///opt/hadoop/data/namenode</value>
   </property>
 
-  <!-- DataNode BLOCKS (the actual data). Default: ${hadoop.tmp.dir}/dfs/data -->
+  <!-- CHANGED: DataNode BLOCKS (the actual data, files named blk_...).
+       Default: file://${hadoop.tmp.dir}/dfs/data.
+       Real servers: one path per data disk, e.g. file:///data1/dfs,file:///data2/dfs -->
   <property>
     <name>dfs.datanode.data.dir</name>
     <value>file:///opt/hadoop/data/datanode</value>
   </property>
 
-  <!-- HDFS file permission checks. Default: true. Lab: false. Production: keep true -->
+  <!-- CHANGED: HDFS permission checks. Default: true. Lab: false (no "Permission denied" while learning).
+       PRODUCTION: keep true. -->
   <property>
     <name>dfs.permissions.enabled</name>
     <value>false</value>
   </property>
 
-  <!-- NameNode web UI. Default: 0.0.0.0:9870 (written out for reference) -->
+  <!-- DEFAULT: NameNode web UI. 0.0.0.0 = listen on every network interface (reachable from outside). -->
   <property>
     <name>dfs.namenode.http-address</name>
     <value>0.0.0.0:9870</value>
   </property>
+
+  <!-- OPTIONAL: only if DataNodes are rejected with "hostname cannot be resolved" (some Docker/cloud networks). Default: true
+  <property>
+    <name>dfs.namenode.datanode.registration.ip-hostname-check</name>
+    <value>false</value>
+  </property>
+  -->
+
+  <!-- OPTIONAL: disk space per volume HDFS must leave free for OS/logs, in bytes. Default: 0
+  <property>
+    <name>dfs.datanode.du.reserved</name>
+    <value>10737418240</value>
+  </property>
+  -->
 
 </configuration>

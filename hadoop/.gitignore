@@ -1,0 +1,4 @@
+# Hadoop downloads and runtime files never go into Git
+*.tar.gz
+data/
+logs/
