@@ -45,13 +45,15 @@ Add to `hadoop/docker-compose.yml` under `services:`:
 
 ---
 
-## Part 2: Lab roadmap
+## Part 2: Hadoop lab roadmap
+
+> The **whole platform** plan (PostgreSQL, Debezium, Kafka, Spark, Trino, Airflow, monitoring on DigitalOcean) is in [the lab-wide docs](../../docs/00-platform-plan.md).
 
 | Phase | What | Status | Needs |
 |---|---|---|---|
 | **1** | HDFS + YARN: master + 2 workers (Docker) | ✅ Done | Codespaces 2-core / 8 GB |
 | **2** | **Edge node** (client container) | Next (easy) | +0.5 GB |
-| **3** | **HDFS High Availability**: 2 NameNodes, 3 JournalNodes, 3 ZooKeeper, ZKFC; failover test | Config written ([`hadoop-ha/`](../hadoop-ha/)), build planned | 4-core / 16 GB |
+| **3** | **HDFS High Availability**: 2 NameNodes, 3 JournalNodes, 3 ZooKeeper, ZKFC; failover test | Config written ([`hadoop/ha/`](../ha/)), build planned | 4-core / 16 GB |
 | 4 | **Spark on YARN** from the edge node | Planned | 4-core / 16 GB |
 | 5 | **Hive** (metastore + HiveServer2) or **Trino** on HDFS | Planned | 4-core / 16 GB |
 | 6 | **Kafka + Flink** streaming into HDFS (checkpoints on HDFS) | Planned | 4-core / 16 GB, maybe more |

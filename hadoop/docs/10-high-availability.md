@@ -1,6 +1,6 @@
 # 10 · High Availability (HA): two NameNodes
 
-> **Status:** concepts + config written ([`hadoop-ha/`](../hadoop-ha/)). Lab build planned as **phase 3** (needs Codespaces 4-core / 16 GB).
+> **Status:** concepts + config written ([`hadoop/ha/`](../ha/)). Lab build planned as **phase 3** (needs Codespaces 4-core / 16 GB).
 
 ---
 

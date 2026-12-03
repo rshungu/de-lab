@@ -29,6 +29,8 @@ Why the lab looks the way it does. Each entry: **decision → alternatives → w
 | 23 | JournalNodes + ZooKeeper on **master1, master2, utility** | Dedicated machines each | Common small-cluster pattern; odd number (3) for voting | 6 containers in phase 3 |
 | 24 | Fencing **sshfence, then shell(/bin/true)** | sshfence only | sshfence fails if the old active machine is fully dead; the fallback lets failover continue | Needs the SSH key path |
 | 25 | **Edge node** next (phase 2) | Skip | How you work at a job: run clients from an edge node, not the master | One extra container, no services |
+| 26 | **Repo restructured**: everything Hadoop moved into `hadoop/` (docs → `hadoop/docs/`, `hadoop-ha/` → `hadoop/ha/`); repo root = whole DE lab | Keep Hadoop at the root | de-lab covers many tools (PostgreSQL, Kafka, Spark, Trino, Airflow…); each gets its own folder | Hadoop paths now start with `hadoop/`; root README is the lab overview |
+| 27 | Next platform on **DigitalOcean real servers** (not containers) | AWS EC2, Codespaces only | Simpler pricing, per-second billing; real multi-server practice | See `docs/00-platform-plan.md` at repo root |
 
 ---
 
@@ -39,4 +41,5 @@ Why the lab looks the way it does. Each entry: **decision → alternatives → w
 | 2026-11-26 → 27 | Oracle Cloud attempts (capacity issues); FastAPI idea parked |
 | 2026-11-28 | Codespace + repo `de-lab`; test container; Java 11; Hadoop 3.4.3 downloaded and extracted; `.bashrc`; `hadoop-env.sh` JAVA_HOME; `core-site.xml` |
 | 2026-11-30 | Layout decided (master + 2 workers + YARN); `core-site` → master + extra settings; `hdfs-site`, `yarn-site`, `workers`, env users/heap; Dockerfile (+ SSH); compose; fixed config drift and missing sudo; cluster running: **Live datanodes (2)**; repo docs |
-| 2026-11-30 | HA config (`hadoop-ha/`), docs 10 (HA) and 11 (edge node + roadmap) |
+| 2026-11-30 | HA config (`hadoop-ha/`, later moved to `hadoop/ha/`), docs 10 (HA) and 11 (edge node + roadmap) |
+| 2026-12-03 | Repo restructured (Hadoop module in `hadoop/`); lab-wide platform plan and tools landscape added |
