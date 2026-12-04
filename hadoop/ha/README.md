@@ -1,11 +1,11 @@
-# hadoop-ha: High Availability version of the lab (PLANNED, phase 3)
+# hadoop/ha: High Availability version of the Hadoop lab (PLANNED)
 
-> **Status:** config written and explained, **not yet run**. The working lab is in `../hadoop/`.
+> **Status:** config written and explained, **not yet run**. The working (non-HA) lab is one level up, in `hadoop/`.
 > Full explanation: [docs/10-high-availability.md](../docs/10-high-availability.md)
 
 ## What changes compared with `hadoop/`
 
-| | Non-HA lab (`hadoop/`) | HA lab (`hadoop-ha/`) |
+| | Non-HA lab (`hadoop/`) | HA lab (`hadoop/ha/`) |
 |---|---|---|
 | NameNodes | 1 (master) | **2**: master1 (nn1), master2 (nn2); one ACTIVE, one STANDBY |
 | Secondary NameNode | yes | **no** (the standby does the checkpoints) |
