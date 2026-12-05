@@ -1,0 +1,41 @@
+- name: Sync the master with the repo
+  hosts: master
+  become: true
+  vars:
+    hadoop_home: /opt/hadoop
+    hadoop_user: rehema
+    java_home: /usr/lib/jvm/java-11-openjdk-amd64
+
+  tasks:
+    - name: Make sure the NameNode folder exists
+      ansible.builtin.file:
+        path: "{{ hadoop_home }}/data/namenode"
+        state: directory
+        owner: "{{ hadoop_user }}"
+        group: "{{ hadoop_user }}"
+        mode: "0755"
+
+    - name: Hadoop settings in hadoop-env.sh
+      ansible.builtin.blockinfile:
+        path: "{{ hadoop_home }}/etc/hadoop/hadoop-env.sh"
+        marker: "# {mark} DE-LAB SETTINGS (managed by Ansible)"
+        block: |
+          export JAVA_HOME={{ java_home }}
+          export HADOOP_HEAPSIZE_MAX=512m
+          export HADOOP_LOG_DIR=${HADOOP_HOME}/logs
+          export HADOOP_PID_DIR=${HADOOP_HOME}/pids
+          export HADOOP_OPTS="$HADOOP_OPTS -Djava.net.preferIPv4Stack=true"
+
+    - name: Copy the cluster config files (keep a backup of the old ones)
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ hadoop_home }}/etc/hadoop/{{ item }}"
+        owner: "{{ hadoop_user }}"
+        group: "{{ hadoop_user }}"
+        mode: "0644"
+        backup: true
+      loop:
+        - core-site.xml
+        - hdfs-site.xml
+        - yarn-site.xml
+        - workers

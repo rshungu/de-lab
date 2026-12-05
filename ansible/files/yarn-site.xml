@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  yarn-site.xml : COMPUTE settings (where the ResourceManager is, what each NodeManager offers).
+  Legend: CHANGED = changed from default | DEFAULT = default written out on purpose
+-->
+<configuration>
+
+  <!-- CHANGED: WHERE the ResourceManager (YARN boss) is. Default: 0.0.0.0 -->
+  <property>
+    <name>yarn.resourcemanager.hostname</name>
+    <value>dl-master</value>
+  </property>
+
+  <!-- CHANGED: RAM each worker offers to tasks. Default: 8192.
+       4 GB server - ~1 GB OS - DataNode/NodeManager heaps = ~2 GB -->
+  <property>
+    <name>yarn.nodemanager.resource.memory-mb</name>
+    <value>2048</value>
+  </property>
+
+  <!-- CHANGED: CPU cores each worker offers. Default: 8. Our servers have 2 -->
+  <property>
+    <name>yarn.nodemanager.resource.cpu-vcores</name>
+    <value>2</value>
+  </property>
+
+  <!-- CHANGED: smallest memory slice a task can get. Default: 1024 -->
+  <property>
+    <name>yarn.scheduler.minimum-allocation-mb</name>
+    <value>256</value>
+  </property>
+
+  <!-- CHANGED: largest slice one task may request. Default: 8192. Must be <= memory-mb -->
+  <property>
+    <name>yarn.scheduler.maximum-allocation-mb</name>
+    <value>2048</value>
+  </property>
+
+  <!-- CHANGED: the virtual-memory check often kills healthy Java tasks. Default: true -->
+  <property>
+    <name>yarn.nodemanager.vmem-check-enabled</name>
+    <value>false</value>
+  </property>
+
+  <!-- CHANGED: collect task logs into HDFS after a job (yarn logs -applicationId <id>). Default: false -->
+  <property>
+    <name>yarn.log-aggregation-enable</name>
+    <value>true</value>
+  </property>
+
+  <!-- CHANGED: lets NodeManagers run MapReduce jobs (the shuffle between map and reduce). Default: none -->
+  <property>
+    <name>yarn.nodemanager.aux-services</name>
+    <value>mapreduce_shuffle</value>
+  </property>
+
+</configuration>

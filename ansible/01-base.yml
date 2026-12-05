@@ -1,0 +1,25 @@
+- name: Base setup for Hadoop nodes
+  hosts: hadoop
+  become: true
+  tasks:
+    - name: Update the package list and upgrade Ubuntu
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: true
+
+    - name: Install Java 11 and helper tools
+      ansible.builtin.apt:
+        name:
+          - openjdk-11-jdk-headless
+          - curl
+          - rsync
+        state: present
+
+    - name: Add cluster names to /etc/hosts
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        line: "{{ item }}"
+      loop:
+        - "10.132.0.2  dl-master"
+        - "10.132.0.5  dl-worker1"
+        - "10.132.0.6  dl-worker2"
