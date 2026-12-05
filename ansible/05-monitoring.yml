@@ -1,0 +1,87 @@
+- name: node_exporter on every server
+  hosts: hadoop:monitoring
+  become: true
+  tasks:
+    - name: Install node_exporter
+      ansible.builtin.apt:
+        name: prometheus-node-exporter
+        state: present
+        update_cache: true
+
+    - name: Start it now and at every boot
+      ansible.builtin.service:
+        name: prometheus-node-exporter
+        state: started
+        enabled: true
+
+- name: Prometheus + Grafana on the bastion
+  hosts: monitoring
+  become: true
+  tasks:
+    - name: Install Prometheus
+      ansible.builtin.apt:
+        name: prometheus
+        state: present
+
+    - name: Prometheus scrape list (checked before saving)
+      ansible.builtin.copy:
+        src: prometheus.yml
+        dest: /etc/prometheus/prometheus.yml
+        validate: promtool check config %s
+      notify: restart prometheus
+
+    - name: Keep 15 days of history
+      ansible.builtin.lineinfile:
+        path: /etc/default/prometheus
+        regexp: '^ARGS='
+        line: 'ARGS="--storage.tsdb.retention.time=15d"'
+      notify: restart prometheus
+
+    - name: Grafana signing key
+      ansible.builtin.get_url:
+        url: https://apt.grafana.com/gpg.key
+        dest: /etc/apt/keyrings/grafana.asc
+        mode: "0644"
+
+    - name: Grafana software source
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by=/etc/apt/keyrings/grafana.asc] https://apt.grafana.com stable main"
+        filename: grafana
+
+    - name: Install Grafana
+      ansible.builtin.apt:
+        name: grafana
+        state: present
+        update_cache: true
+
+    - name: Grafana listens on the bastion only (reach it by SSH tunnel)
+      ansible.builtin.lineinfile:
+        path: /etc/grafana/grafana.ini
+        regexp: '^;?http_addr ='
+        line: 'http_addr = 127.0.0.1'
+      notify: restart grafana
+
+    - name: Grafana data source = Prometheus
+      ansible.builtin.copy:
+        src: grafana-datasource.yml
+        dest: /etc/grafana/provisioning/datasources/prometheus.yml
+        mode: "0644"
+      notify: restart grafana
+
+    - name: Start Prometheus and Grafana now and at every boot
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop: [prometheus, grafana-server]
+
+  handlers:
+    - name: restart prometheus
+      ansible.builtin.service:
+        name: prometheus
+        state: restarted
+
+    - name: restart grafana
+      ansible.builtin.service:
+        name: grafana-server
+        state: restarted
