@@ -15,11 +15,9 @@
           - rsync
         state: present
 
-    - name: Add cluster names to /etc/hosts
+    - name: Add cluster names to /etc/hosts (IPs read from each server)
       ansible.builtin.lineinfile:
         path: /etc/hosts
-        line: "{{ item }}"
-      loop:
-        - "10.132.0.2  dl-master"
-        - "10.132.0.5  dl-worker1"
-        - "10.132.0.6  dl-worker2"
+        regexp: '\s{{ item }}$'
+        line: "{{ hostvars[item].ansible_default_ipv4.address }}  {{ item }}"
+      loop: "{{ groups['hadoop'] }}"
