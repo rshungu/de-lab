@@ -12,10 +12,10 @@
   </property>
 
   <!-- CHANGED: RAM each worker offers to tasks. Default: 8192.
-       4 GB server - ~1 GB OS - DataNode/NodeManager heaps = ~2 GB -->
+       8 GB server - ~1 GB OS - DataNode/NodeManager heaps = ~6 GB -->
   <property>
     <name>yarn.nodemanager.resource.memory-mb</name>
-    <value>2048</value>
+    <value>6144</value>
   </property>
 
   <!-- CHANGED: CPU cores each worker offers. Default: 8. Our servers have 2 -->
@@ -33,7 +33,7 @@
   <!-- CHANGED: largest slice one task may request. Default: 8192. Must be <= memory-mb -->
   <property>
     <name>yarn.scheduler.maximum-allocation-mb</name>
-    <value>2048</value>
+    <value>6144</value>
   </property>
 
   <!-- CHANGED: the virtual-memory check often kills healthy Java tasks. Default: true -->
