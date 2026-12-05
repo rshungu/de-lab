@@ -1,5 +1,5 @@
 - name: Install Hadoop on the nodes
-  hosts: workers
+  hosts: hadoop
   become: true
   vars:
     hadoop_version: "3.4.3"

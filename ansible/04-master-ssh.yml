@@ -1,0 +1,30 @@
+- name: Let the master SSH to all Hadoop nodes without a password
+  hosts: hadoop
+  tasks:
+    - name: Create the master's SSH key (only if missing)
+      ansible.builtin.command:
+        cmd: ssh-keygen -t ed25519 -N "" -C rehema@dl-master -f /home/rehema/.ssh/id_ed25519
+        creates: /home/rehema/.ssh/id_ed25519
+      when: inventory_hostname == "dl-master"
+
+    - name: Read the master's public key
+      ansible.builtin.slurp:
+        src: /home/rehema/.ssh/id_ed25519.pub
+      register: master_pub
+      delegate_to: dl-master
+      run_once: true
+
+    - name: Trust the master's key on every Hadoop node
+      ansible.posix.authorized_key:
+        user: rehema
+        key: "{{ master_pub.content | b64decode }}"
+
+    - name: Master accepts first-time fingerprints automatically (dl-* servers only)
+      ansible.builtin.blockinfile:
+        path: /home/rehema/.ssh/config
+        create: true
+        mode: "0600"
+        block: |
+          Host dl-*
+            StrictHostKeyChecking accept-new
+      when: inventory_hostname == "dl-master"
