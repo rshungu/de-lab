@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  hdfs-site.xml : STORAGE settings. Same file on all servers:
+  the NameNode (master) reads name.dir, the DataNodes (workers) read data.dir.
+  Legend: CHANGED = changed from default | DEFAULT = default written out on purpose
+-->
+<configuration>
+
+  <!-- CHANGED: copies of each block. Default: 3. We have 2 workers (DataNodes) -> 2 -->
+  <property>
+    <name>dfs.replication</name>
+    <value>2</value>
+  </property>
+
+  <!-- DEFAULT: 128 MB blocks (storage + parallelism unit) -->
+  <property>
+    <name>dfs.blocksize</name>
+    <value>134217728</value>
+  </property>
+
+  <!-- CHANGED: NameNode METADATA (the catalog). Used on dl-master. Losing it = losing HDFS -->
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file:///opt/hadoop/data/namenode</value>
+  </property>
+
+  <!-- CHANGED: DataNode BLOCKS (the actual data). Used on the workers -->
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file:///opt/hadoop/data/datanode</value>
+  </property>
+
+  <!-- CHANGED: permission checks off for the lab (avoids "Permission denied" while learning).
+       Production: true -->
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>false</value>
+  </property>
+
+  <!-- DEFAULT: NameNode web UI on port 9870 (reach it through an SSH tunnel, never open it publicly) -->
+  <property>
+    <name>dfs.namenode.http-address</name>
+    <value>0.0.0.0:9870</value>
+  </property>
+
+</configuration>

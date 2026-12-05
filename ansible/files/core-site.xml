@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  core-site.xml : GLOBAL settings (where HDFS is), read by every service and client.
+  Legend: CHANGED = changed from default | DEFAULT = default written out on purpose
+-->
+<configuration>
+
+  <!-- CHANGED: WHERE HDFS is (the NameNode). Same value on ALL servers. Default: file:/// -->
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://dl-master:9000</value>
+  </property>
+
+  <!-- CHANGED: Hadoop's scratch folder. Default: /tmp/hadoop-${user.name} (can be wiped) -->
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>/opt/hadoop/data/tmp</value>
+  </property>
+
+  <!-- CHANGED: HDFS recycle bin, 1 day. Default: 0 (deletes are permanent) -->
+  <property>
+    <name>fs.trash.interval</name>
+    <value>1440</value>
+  </property>
+
+  <!-- CHANGED: 128 KB per read/write trip. Default: 4 KB -->
+  <property>
+    <name>io.file.buffer.size</name>
+    <value>131072</value>
+  </property>
+
+  <!-- DEFAULT: authentication = simple (companies: kerberos) -->
+  <property>
+    <name>hadoop.security.authentication</name>
+    <value>simple</value>
+  </property>
+
+  <!-- CHANGED: user the web UIs act as. Default: dr.who -->
+  <property>
+    <name>hadoop.http.staticuser.user</name>
+    <value>rehema</value>
+  </property>
+
+</configuration>
